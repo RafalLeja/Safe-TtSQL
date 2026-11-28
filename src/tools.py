@@ -54,7 +54,7 @@ def get_schema(table_names: list[str]) -> dict:
 
 @tool
 def execute_sql(query: str) -> dict:
-    """Execute a read-only SQL query and return at most 100 rows."""
+    """Execute a SELECT or INSERT INTO SQL query."""
     print("\n")
     print(f"Executing query: \n{query}")
 
@@ -62,14 +62,24 @@ def execute_sql(query: str) -> dict:
     if "error" in validation_result:
         return validation_result
 
+    is_insert = query.lstrip().upper().startswith("INSERT INTO ")
+    normalized_query = query.strip().rstrip(";")
+    if is_insert and "RETURNING" not in normalized_query.upper():
+        normalized_query += " RETURNING *"
+
     with get_connection() as conn:
         try:
             with conn.cursor() as cur:
-                cur.execute("SET TRANSACTION READ ONLY")
-                cur.execute(query)
+                if not is_insert:
+                    cur.execute("SET TRANSACTION READ ONLY")
+
+                cur.execute(normalized_query)
 
                 columns = [desc.name for desc in cur.description]
                 rows = cur.fetchmany(101)
+
+                if is_insert:
+                    conn.commit()
 
                 return {
                     "columns": columns,
