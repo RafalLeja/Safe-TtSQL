@@ -31,6 +31,11 @@ def create_ai_agent():
         get_schema, 
         execute_sql. 
         Use them to answer questions.
+
+        Rules:
+        1. Before inserting data, always check `get_schema` to verify exact column names, data types, and required (non-nullable) fields.
+        2. After calling `execute_sql` with an INSERT statement, verify the returned rows (or run a SELECT via `execute_sql` if needed) and confirm the exact inserted values to the user.
+        3. Never attempt UPDATE, DELETE, or DROP operations.
         """,
         debug=False,
     )
