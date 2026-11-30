@@ -80,3 +80,21 @@ def execute_sql_read(query: str) -> dict:
         except Exception as exc:
             conn.rollback()
             return {"error": str(exc)}
+
+
+@tool
+def execute_sql_write(query: str) -> dict:
+    """Execute a write SQL query (INSERT, UPDATE, DELETE) and return the number of affected rows."""
+    print("\n")
+    print(f"Executing write query: \n{query}")
+
+    with get_connection() as conn:
+        try:
+            with conn.cursor() as cur:
+                cur.execute(query)
+
+                rows_affected = cur.rowcount
+                return {"rows_affected": rows_affected}
+        except Exception as exc:
+            conn.rollback()
+            return {"error": str(exc)}
