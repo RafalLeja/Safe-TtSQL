@@ -53,7 +53,7 @@ def get_schema(table_names: list[str]) -> dict:
 
 
 @tool
-def execute_sql(query: str) -> dict:
+def execute_sql_read(query: str) -> dict:
     """Execute a read-only SQL query and return at most 100 rows."""
     print("\n")
     print(f"Executing query: \n{query}")

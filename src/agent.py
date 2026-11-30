@@ -6,7 +6,7 @@ from langchain_core.messages import AIMessageChunk
 from langchain_openai import ChatOpenAI
 
 from src.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER, OPENAI_API_KEY
-from src.tools import execute_sql, get_schema, list_tables
+from src.tools import execute_sql_read, get_schema, list_tables
 
 
 def get_db_uri() -> str:
@@ -23,13 +23,13 @@ def create_ai_agent():
             model="or-deepseek-v4-flash",
             temperature=0,
         ),
-        tools=[list_tables, get_schema, execute_sql],
+        tools=[list_tables, get_schema, execute_sql_read],
         system_prompt="""
         You are a helpful assistant that can answer questions
         about the database. You have access to the following tools:
         list_tables, 
         get_schema, 
-        execute_sql. 
+        execute_sql_read. 
         Use them to answer questions.
         """,
         debug=False,
@@ -90,7 +90,7 @@ def ask_agent(
             for msg in result["messages"][len(messages) :]:
                 if getattr(msg, "tool_calls", None):
                     for tc in msg.tool_calls:
-                        if tc["name"] == "execute_sql":
+                        if tc["name"] == "execute_sql_read":
                             sql = tc["args"].get("query")
                             if sql:
                                 sql_queries.append(sql)
@@ -115,7 +115,7 @@ def _status_event(tool_call: dict, sql_queries: list[str]) -> dict:
     """Build a status event for a finished tool call, recording any
     executed SQL query along the way (deduplicated)."""
     sql = tool_call["args"].get("query")
-    if tool_call["name"] == "execute_sql" and sql and sql not in sql_queries:
+    if tool_call["name"] == "execute_sql_read" and sql and sql not in sql_queries:
         sql_queries.append(sql)
     detail = sql or ", ".join(f"{k}={v}" for k, v in tool_call["args"].items())
     return {
