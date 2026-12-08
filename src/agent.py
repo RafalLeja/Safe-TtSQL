@@ -20,7 +20,7 @@ def create_ai_agent():
         model=ChatOpenAI(
             base_url="https://services.clarin-pl.eu/api/v1/oapi",
             api_key=OPENAI_API_KEY,
-            model="or-deepseek-v4-flash",
+            model="deepseek-v4-flash-0731",
             temperature=0,
         ),
         tools=[list_tables, get_schema, execute_sql_read, execute_sql_write],
